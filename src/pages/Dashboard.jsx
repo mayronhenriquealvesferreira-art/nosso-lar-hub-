@@ -10,7 +10,7 @@ export default function Dashboard({folders,onOpenFolder,onGoFolders}){
  const [accounts]=useLocalStorage('nosso-lar-hub:accounts:v1',[])
  const [tasks]=useLocalStorage('nosso-lar-hub:care-tasks:v1',[])
  const now=new Date(),localDate=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10),month=localDate.slice(0,7),today=localDate
- const bought=folders.flatMap(folder=>(folder.items||[]).filter(item=>item.status==='bought'&&(item.boughtAt||'').startsWith(month)).map(item=>({...item,folderName:folder.name,folderId:folder.id,amount:getItemTotal(item)})))
+ const bought=folders.flatMap(folder=>(folder.items||[]).filter(item=>item.status==='bought'&&(item.boughtAt||'').startsWith(month)).map(item=>({...item,folderName:folder.name,folderId:folder.id,amount:Number(item.paidAmount??getItemTotal(item))})))
  const paidAccounts=accounts.filter(a=>a.status==='paid'&&(a.dueDate||'').startsWith(month))
  const pendingAccounts=accounts.filter(a=>a.status!=='paid'&&(a.dueDate||'').startsWith(month))
  const itemSpent=bought.reduce((s,i)=>s+i.amount,0),accountSpent=paidAccounts.reduce((s,a)=>s+Number(a.amount||0),0)
