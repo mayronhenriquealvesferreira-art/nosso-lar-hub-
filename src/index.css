@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root { color-scheme: dark; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: #07111f; }
+button,input,select { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+::selection { background: rgba(56,217,245,.25); color: white; }
+@layer components {
+ .glass-card { @apply rounded-[24px] border border-white/[0.08] bg-white/[0.035] backdrop-blur-xl; }
+ .section-kicker { @apply text-[10px] font-bold uppercase tracking-[.2em] text-cyan/80; }
+ .section-title { @apply mt-1 text-2xl font-bold tracking-tight text-white; }
+ .field-label { @apply block text-xs font-semibold text-slate-300; }
+ .field-input { @apply mt-2 w-full rounded-xl border border-white/10 bg-[#091626] px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan/50 focus:ring-2 focus:ring-cyan/10; }
+ .primary-button { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-cyan px-4 py-2.5 text-sm font-bold text-[#06202b] transition hover:bg-[#72e8fb] active:scale-[.98]; }
+ .secondary-button { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:bg-white/[0.06] hover:text-white; }
+ .icon-button { @apply inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white/[0.07] hover:text-cyan; }
+}

@@ -1,0 +1,35 @@
+import { useMemo, useState } from 'react'
+import { Home, Sparkles } from 'lucide-react'
+import BottomNavigation from './components/BottomNavigation'
+import Dashboard from './pages/Dashboard'
+import Folders from './pages/Folders'
+import FolderDetails from './pages/FolderDetails'
+import Accounts from './pages/Accounts'
+import Settings from './pages/Settings'
+import { useLocalStorage } from './hooks/useLocalStorage'
+
+const createId=()=>globalThis.crypto?.randomUUID?.()||`id-${Date.now()}-${Math.random().toString(16).slice(2)}`
+const initialFolders=[
+ {id:'compras-casa',name:'Compras de Casa',icon:'shopping',items:[]},
+ {id:'reforma-casa',name:'Reforma da Casa',icon:'house',items:[]},
+ {id:'manutencao-carro',name:'Manutenção do Carro',icon:'car',items:[]},
+ {id:'presentes-natal',name:'Presentes de Natal',icon:'gift',items:[]},
+ {id:'pessoal',name:'Pessoal',icon:'user',items:[]},
+]
+export default function App() {
+ const [folders,setFolders]=useLocalStorage('nosso-lar-hub:folders:v1',initialFolders)
+ const [activeTab,setActiveTab]=useState('dashboard')
+ const [selectedFolderId,setSelectedFolderId]=useState(null)
+ const selectedFolder=useMemo(()=>folders.find(folder=>folder.id===selectedFolderId),[folders,selectedFolderId])
+ const openFolder=id=>{setSelectedFolderId(id);setActiveTab('folders')}
+ const createFolder=(name,icon)=>setFolders(current=>[...current,{id:createId(),name,icon,items:[]}])
+ const renameFolder=(id,name)=>setFolders(current=>current.map(folder=>folder.id===id?{...folder,name}:folder))
+ const deleteFolder=id=>{setFolders(current=>current.filter(folder=>folder.id!==id));if(selectedFolderId===id)setSelectedFolderId(null)}
+ const saveItem=(folderId,item,itemId)=>setFolders(current=>current.map(folder=>{if(folder.id!==folderId)return folder;const items=itemId?folder.items.map(entry=>entry.id===itemId?{...item,id:itemId}:entry):[...folder.items,{...item,id:createId()}];return {...folder,items}}))
+ const toggleItem=(folderId,itemId)=>setFolders(current=>current.map(folder=>folder.id!==folderId?folder:{...folder,items:folder.items.map(item=>item.id===itemId?{...item,status:item.status==='pending'?'bought':'pending'}:item)}))
+ const deleteItem=(folderId,itemId)=>setFolders(current=>current.map(folder=>folder.id!==folderId?folder:{...folder,items:folder.items.filter(item=>item.id!==itemId)}))
+ const reset=()=>{setFolders(initialFolders);setSelectedFolderId(null);setActiveTab('dashboard')}
+ const title=activeTab==='dashboard'?'Seu lar, em harmonia':activeTab==='folders'?(selectedFolder?'Detalhes da pasta':'Organize por pastas'):activeTab==='accounts'?'Contas da casa':'Ajustes'
+ const goTo=tab=>{setActiveTab(tab);if(tab!=='folders')setSelectedFolderId(null)}
+ return <div className="min-h-screen bg-night text-slate-100"><div className="pointer-events-none fixed inset-0 overflow-hidden"><div className="absolute -left-48 top-20 h-96 w-96 rounded-full bg-cyan/[0.05] blur-[110px]"/><div className="absolute -right-48 top-[38%] h-[30rem] w-[30rem] rounded-full bg-violet-500/[0.06] blur-[130px]"/></div><header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 pb-5 pt-7 md:px-8 md:pb-8 md:pt-28"><div className="flex items-center gap-3"><div className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl border border-cyan/20 bg-cyan/10 text-cyan"><img src="/logo.png" alt="" className="h-full w-full object-contain" onError={event=>{event.currentTarget.style.display='none'}}/><Home size={21} className="absolute"/></div><div><h1 className="text-lg font-extrabold tracking-tight text-white sm:text-xl">Nosso Lar <span className="text-cyan">Hub</span></h1><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-slate-600">Planejar · cuidar · realizar</p></div></div><div className="hidden items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-xs text-slate-400 sm:flex"><Sparkles size={14} className="text-cyan"/> Um lar organizado, a dois</div></header><main className="relative z-10 mx-auto min-h-[65vh] max-w-7xl px-5 pb-32 md:px-8 md:pb-16"><div className="mb-6"><p className="section-kicker">NOSSO LAR HUB</p><h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">{title}</h2></div>{activeTab==='dashboard'&&<Dashboard folders={folders} onOpenFolder={openFolder} onGoFolders={()=>goTo('folders')}/ >}{activeTab==='folders'&&(selectedFolder?<FolderDetails key={selectedFolder.id} folder={selectedFolder} onBack={()=>setSelectedFolderId(null)} onSaveItem={saveItem} onToggleItem={toggleItem} onDeleteItem={deleteItem}/>:<Folders folders={folders} onCreate={createFolder} onRename={renameFolder} onDelete={deleteFolder} onOpen={openFolder}/>)}{activeTab==='accounts'&&<Accounts/>}{activeTab==='settings'&&<Settings onReset={reset}/>}</main><BottomNavigation active={activeTab} onChange={goTo}/><footer className="relative z-10 hidden border-t border-white/[0.05] py-5 text-center text-[11px] text-slate-700 md:block">Feito para cuidar do que importa: nosso lar.</footer></div>
+}
