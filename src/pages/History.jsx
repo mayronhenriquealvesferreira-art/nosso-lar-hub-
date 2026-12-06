@@ -2,7 +2,7 @@ import {useMemo,useState} from 'react'
 import {useLocalStorage} from '../hooks/useLocalStorage'
 import {formatCurrency,getItemTotal} from '../utils/currency'
 import {History as HistoryIcon,CheckCircle2,CalendarDays,Filter} from 'lucide-react'
-const monthNow=()=>new Date().toISOString().slice(0,7)
+const monthNow=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,7)}
 export default function History({folders}){
  const [tasks]=useLocalStorage('nosso-lar-hub:care-tasks:v1',[])
  const [month,setMonth]=useState(monthNow()),[folder,setFolder]=useState('all')

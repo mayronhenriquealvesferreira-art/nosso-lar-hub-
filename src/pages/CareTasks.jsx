@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {useLocalStorage} from '../hooks/useLocalStorage'
 import {Plus,CheckCircle2,Circle,Trash2,Pencil,RotateCcw} from 'lucide-react'
 const newId=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random())
-const today=()=>new Date().toISOString().slice(0,10)
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
 const blank={name:'',responsible:'Eu',date:today(),recurrence:'',completed:false}
 const nextDate=(value,repeat)=>{const d=new Date(value+'T12:00:00');if(repeat==='weekly')d.setDate(d.getDate()+7);if(repeat==='monthly')d.setMonth(d.getMonth()+1);if(repeat==='yearly')d.setFullYear(d.getFullYear()+1);return d.toISOString().slice(0,10)}
 export default function CareTasks(){
