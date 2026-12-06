@@ -1,4 +1,4 @@
-const GEMINI_API_URL='https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+const GEMINI_API_URL='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'
 const MODEL='gemini-3.5-flash-lite'
 function send(res,status,body){return res.status(status).setHeader('Content-Type','application/json; charset=utf-8').json(body)}
 function extractText(data){
