@@ -1,35 +1,31 @@
 # Nosso Lar Hub
 
-Aplicativo web responsivo para organizar gastos e tarefas da casa em casal.
+Aplicativo responsivo para organizar a rotina, os gastos e os planos do casal.
 
-## Tecnologias
+## Funcionalidades
 
-- React 18
-- Vite
-- Tailwind CSS
-- Lucide React para ícones
-- localStorage para salvar os dados neste navegador
+- Pastas e listas de compras com responsáveis e status.
+- Contas fixas mensais, vencimentos e acompanhamento de pagamentos.
+- Cuidados do lar com tarefas recorrentes.
+- Planejamento de viagens e divisão de reservas.
+- Lista de desejos com metas de economia.
+- Orçamento de presentes de Natal por pessoa.
+- Resumo financeiro mensal e gráfico de gastos por pasta.
+- Histórico filtrável de compras e tarefas concluídas.
+- Estimativa simulada de preços com aviso para confirmar antes de comprar.
 
-## Como executar
+Os dados são armazenados localmente no navegador (`localStorage`). A estimativa de preços é demonstrativa; a integração futura com a API Muse/Meta deverá ocorrer por um servidor próprio, sem expor credenciais no navegador.
 
-É necessário ter Node.js instalado.
+## Executar
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abra no navegador o endereço local exibido pelo Vite (normalmente `http://localhost:5173`).
-
-Para gerar a versão de produção:
+Para validar a versão de produção:
 
 ```bash
 npm run build
 npm run preview
 ```
-
-## Dados e logo
-
-Os dados são armazenados localmente no navegador utilizado. Eles não são sincronizados entre dispositivos ou usuários. Para adicionar a identidade visual, coloque o arquivo `logo.png` dentro de `public/`.
-
-Esta primeira etapa não inclui autenticação, banco de dados, compartilhamento, estimativas por IA, gráficos, notificações ou histórico.
