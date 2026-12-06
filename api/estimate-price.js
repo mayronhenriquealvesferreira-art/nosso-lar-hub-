@@ -1,0 +1,47 @@
+const META_API_URL='https://api.meta.ai/v1/responses'
+const MODEL='muse-spark-1.1'
+function send(res,status,body){return res.status(status).setHeader('Content-Type','application/json; charset=utf-8').json(body)}
+function extractText(data){
+ if(typeof data.output_text==='string')return data.output_text
+ const chunks=[]
+ for(const item of data.output||[])for(const part of item.content||[])if(part.type==='output_text'&&part.text)chunks.push(part.text)
+ return chunks.join('\n')
+}
+function parseRange(text){
+ const cleaned=String(text||'').trim().replace(/^\uFEFF/,'')
+ let parsed
+ try{parsed=JSON.parse(cleaned)}catch{
+  const match=cleaned.match(/\{[\s\S]*\}/)
+  if(!match)throw new Error('Resposta sem JSON válido')
+  parsed=JSON.parse(match[0])
+ }
+ const min=Number(parsed.min),max=Number(parsed.max),average=Number(parsed.average)
+ if(!Number.isFinite(min)||!Number.isFinite(max)||!Number.isFinite(average)||min<=0||max<min||average<min||average>max)throw new Error('Faixa de preço inválida')
+ return {min:Number(min.toFixed(2)),max:Number(max.toFixed(2)),average:Number(average.toFixed(2))}
+}
+export default async function handler(req,res){
+ if(req.method!=='POST')return send(res,405,{error:'Método não permitido.'})
+ if(!process.env.MODEL_API_KEY)return send(res,503,{error:'Estimativa indisponível: configure a chave da API no servidor.'})
+ const {name,quantity=1,city,link=''}=req.body||{}
+ const qty=Number(quantity)
+ if(typeof name!=='string'||!name.trim())return send(res,400,{error:'Informe o nome do produto.'})
+ if(!Number.isFinite(qty)||qty<=0||qty>10000)return send(res,400,{error:'Informe uma quantidade válida.'})
+ if(typeof city!=='string'||!city.trim())return send(res,400,{error:'Informe sua cidade em Ajustes para estimar os preços.'})
+ const input=[
+  'Estime o preço de mercado no Brasil para o produto descrito, considerando a cidade informada e o contexto de quantidade.',
+  'Retorne exclusivamente um objeto JSON válido, sem Markdown, texto adicional ou explicações, com exatamente três propriedades numéricas: min, max e average.',
+  'Os três valores devem ser preços em reais (BRL) POR UNIDADE, com no máximo duas casas decimais. min deve ser menor ou igual a average, e average menor ou igual a max.',
+  'Use uma faixa plausível de preço praticado no varejo local; não invente precisão e não confunda quantidade total com preço unitário.',
+  'Produto: '+name.trim(),
+  'Quantidade desejada: '+qty,
+  'Cidade: '+city.trim(),
+  link&&typeof link==='string'?'Link de referência fornecido (use apenas como contexto textual, não afirme que o abriu): '+link.slice(0,1000):''
+ ].filter(Boolean).join('\n')
+ let upstream
+ try{
+  upstream=await fetch(META_API_URL,{method:'POST',headers:{Authorization:'Bearer '+process.env.MODEL_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,input,max_output_tokens:250,reasoning:{effort:'low'}}),signal:AbortSignal.timeout(25000)})
+ }catch(error){return send(res,502,{error:'Não foi possível conectar ao serviço de estimativa. Informe o preço manualmente.'})}
+ const data=await upstream.json().catch(()=>null)
+ if(!upstream.ok){console.error('Meta Model API error:',upstream.status,data?.error?.message||data?.error||'request failed');return send(res,502,{error:'O serviço de estimativa está indisponível no momento. Informe o preço manualmente.'})}
+ try{return send(res,200,parseRange(extractText(data)))}catch(error){console.error('Meta response parsing error:',error.message);return send(res,502,{error:'Não foi possível interpretar a estimativa. Informe o preço manualmente.'})}
+}
