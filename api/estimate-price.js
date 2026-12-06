@@ -1,11 +1,9 @@
-const META_API_URL='https://api.meta.ai/v1/responses'
-const MODEL='muse-spark-1.1'
+const GEMINI_API_URL='https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+const MODEL='gemini-2.5-flash'
 function send(res,status,body){return res.status(status).setHeader('Content-Type','application/json; charset=utf-8').json(body)}
 function extractText(data){
- if(typeof data.output_text==='string')return data.output_text
- const chunks=[]
- for(const item of data.output||[])for(const part of item.content||[])if(part.type==='output_text'&&part.text)chunks.push(part.text)
- return chunks.join('\n')
+ const parts=data.candidates?.[0]?.content?.parts||[]
+ return parts.filter(part=>typeof part.text==='string').map(part=>part.text).join('\n')
 }
 function parseRange(text){
  const cleaned=String(text||'').trim().replace(/^\uFEFF/,'')
@@ -21,7 +19,7 @@ function parseRange(text){
 }
 export default async function handler(req,res){
  if(req.method!=='POST')return send(res,405,{error:'Método não permitido.'})
- if(!process.env.MODEL_API_KEY)return send(res,503,{error:'Estimativa indisponível: configure a chave da API no servidor.'})
+ if(!process.env.GEMINI_API_KEY)return send(res,503,{error:'Estimativa indisponível: configure a chave da API no servidor.'})
  const {name,quantity=1,city,link=''}=req.body||{}
  const qty=Number(quantity)
  if(typeof name!=='string'||!name.trim())return send(res,400,{error:'Informe o nome do produto.'})
@@ -39,9 +37,9 @@ export default async function handler(req,res){
  ].filter(Boolean).join('\n')
  let upstream
  try{
-  upstream=await fetch(META_API_URL,{method:'POST',headers:{Authorization:'Bearer '+process.env.MODEL_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,input,max_output_tokens:250,reasoning:{effort:'low'}}),signal:AbortSignal.timeout(25000)})
+  upstream=await fetch(GEMINI_API_URL,{method:'POST',headers:{'x-goog-api-key':process.env.GEMINI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:input}]}],generationConfig:{responseMimeType:'application/json',responseSchema:{type:'OBJECT',properties:{min:{type:'NUMBER'},max:{type:'NUMBER'},average:{type:'NUMBER'}},required:['min','max','average']},maxOutputTokens:250,temperature:0.2}}),signal:AbortSignal.timeout(25000)})
  }catch(error){return send(res,502,{error:'Não foi possível conectar ao serviço de estimativa. Informe o preço manualmente.'})}
  const data=await upstream.json().catch(()=>null)
- if(!upstream.ok){console.error('Meta Model API error:',upstream.status,data?.error?.message||data?.error||'request failed');return send(res,502,{error:'O serviço de estimativa está indisponível no momento. Informe o preço manualmente.'})}
- try{return send(res,200,parseRange(extractText(data)))}catch(error){console.error('Meta response parsing error:',error.message);return send(res,502,{error:'Não foi possível interpretar a estimativa. Informe o preço manualmente.'})}
+ if(!upstream.ok){console.error('Gemini API error:',upstream.status,data?.error?.message||data?.error||'request failed');return send(res,502,{error:'O serviço de estimativa está indisponível no momento. Informe o preço manualmente.'})}
+ try{return send(res,200,parseRange(extractText(data)))}catch(error){console.error('Gemini response parsing error:',error.message);return send(res,502,{error:'Não foi possível interpretar a estimativa. Informe o preço manualmente.'})}
 }

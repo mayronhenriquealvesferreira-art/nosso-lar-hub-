@@ -12,9 +12,9 @@ Aplicativo responsivo para organizar a rotina, os gastos e os planos do casal.
 - Orçamento de presentes de Natal por pessoa.
 - Resumo financeiro mensal e gráfico de gastos por pasta.
 - Histórico filtrável de compras e tarefas concluídas.
-- Estimativa de preços por IA (Meta Muse Spark) com aviso para confirmar antes de comprar.
+- Estimativa de preços por IA (Google Gemini 2.5 Flash) com aviso para confirmar antes de comprar.
 
-Os dados do aplicativo são armazenados localmente no navegador (`localStorage`). A estimativa de preços usa uma função serverless da Vercel que chama a Meta Model API. Configure `MODEL_API_KEY` nas variáveis de ambiente do projeto Vercel. A chave nunca é enviada ao navegador. Informe sua cidade em Ajustes para contextualizar as estimativas.
+Os dados do aplicativo são armazenados localmente no navegador (`localStorage`). A estimativa de preços usa uma função serverless da Vercel que chama a API do Google Gemini (`gemini-2.5-flash`). Configure `GEMINI_API_KEY` nas variáveis de ambiente do projeto Vercel. A chave nunca é enviada ao navegador. Informe sua cidade em Ajustes para contextualizar as estimativas.
 
 ## Executar
 
