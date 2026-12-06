@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Home, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import BottomNavigation from './components/BottomNavigation'
 import Dashboard from './pages/Dashboard'
 import Folders from './pages/Folders'
