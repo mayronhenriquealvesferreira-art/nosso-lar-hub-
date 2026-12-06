@@ -31,7 +31,7 @@ export default function App() {
  const createFolder=(name,icon)=>setFolders(current=>[...current,{id:createId(),name,icon,items:[]}])
  const renameFolder=(id,name)=>setFolders(current=>current.map(folder=>folder.id===id?{...folder,name}:folder))
  const deleteFolder=id=>{setFolders(current=>current.filter(folder=>folder.id!==id));if(selectedFolderId===id)setSelectedFolderId(null)}
- const saveItem=(folderId,item,itemId)=>setFolders(current=>current.map(folder=>{if(folder.id!==folderId)return folder;const items=itemId?folder.items.map(entry=>entry.id===itemId?{...item,id:itemId}:entry):[...folder.items,{...item,id:createId()}];return {...folder,items}}))
+ const saveItem=(folderId,item,itemId)=>setFolders(current=>current.map(folder=>{if(folder.id!==folderId)return folder;const items=itemId?folder.items.map(entry=>entry.id===itemId?{...item,id:itemId,boughtAt:item.status==='bought'?(item.boughtAt||entry.boughtAt||new Date().toISOString()):null}:entry):[...folder.items,{...item,id:createId(),boughtAt:item.status==='bought'?(item.boughtAt||new Date().toISOString()):null}];return {...folder,items}}))
  const toggleItem=(folderId,itemId)=>setFolders(current=>current.map(folder=>folder.id!==folderId?folder:{...folder,items:folder.items.map(item=>item.id===itemId?{...item,status:item.status==='pending'?'bought':'pending',boughtAt:item.status==='pending'?new Date().toISOString():null}:item)}))
  const deleteItem=(folderId,itemId)=>setFolders(current=>current.map(folder=>folder.id!==folderId?folder:{...folder,items:folder.items.filter(item=>item.id!==itemId)}))
  const saveAccount=(account,id)=>setAccounts(current=>id?current.map(entry=>entry.id===id?{...account,id}:entry):[...current,{...account,id:createId()}])

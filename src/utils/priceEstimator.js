@@ -1,7 +1,7 @@
 import {formatCurrency} from './currency'
 
 // Integração futura: o frontend chamará um endpoint próprio no servidor.
-// O servidor fará a chamada à API Muse/Meta e manterá a credencial fora do navegador.
+// O servidor fará a chamada a https://api.meta.ai/v1 e manterá a credencial fora do navegador.
 // Endpoint sugerido para o backend: POST /api/price-estimate.
 const ranges=[
  {terms:['geladeira','refrigerador'],min:1800,max:4200},
