@@ -373,17 +373,26 @@ export function SharedDataProvider({ children }) {
     return { mode, fields: Object.keys(merged).length }
   }, [houseId, house, user])
 
-  const updateField = useCallback((key, updater, fallback) => {
+  const updateField = useCallback(async (key, updater, fallback) => {
     const field = dataFields[key]
-    if (!field || !houseId || !auth.currentUser) return
+    if (!field || !houseId || !auth.currentUser) throw new Error('Não foi possível identificar sua casa para salvar.')
     const previous = dataRef.current[field] ?? fallback
     const next = typeof updater === 'function' ? updater(previous) : updater
     dataRef.current = { ...dataRef.current, [field]: next }
     setData(current => ({ ...current, [field]: next }))
-    setDoc(doc(db, 'casas', houseId), { [field]: next }, { merge: true }).catch(writeError => {
+    try {
+      await setDoc(doc(db, 'casas', houseId), { [field]: next }, { merge: true })
+      setError('')
+      return next
+    } catch (writeError) {
       console.error('Erro ao salvar dados da casa:', writeError)
-      setError('Não foi possível salvar. Confira sua conexão e as regras do Firestore.')
-    })
+      if (dataRef.current[field] === next) {
+        dataRef.current = { ...dataRef.current, [field]: previous }
+        setData(current => ({ ...current, [field]: previous }))
+      }
+      setError('Não foi possível salvar no Firestore. Verifique sua conexão e tente novamente.')
+      throw new Error('Não foi possível salvar no Firestore. Verifique sua conexão e tente novamente.')
+    }
   }, [houseId])
 
   const logout = useCallback(() => signOut(auth), [])
