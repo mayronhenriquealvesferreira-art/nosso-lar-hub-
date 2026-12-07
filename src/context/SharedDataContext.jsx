@@ -15,7 +15,7 @@ const fields = {
   'nosso-lar-hub:christmas:v1': 'christmas',
 }
 const localKeys = Object.keys(fields)
-const remoteFields = Object.values(fields)
+const mergeList = (remote = [], local = []) => {\n  const merged = [...remote]\n  for (const item of local) {\n    const index = item?.id ? merged.findIndex(existing => existing?.id === item.id) : merged.findIndex(existing => JSON.stringify(existing) === JSON.stringify(item))\n    if (index < 0) merged.push(item)\n    else if (item && typeof item === 'object' && !Array.isArray(item)) {\n      const existing = merged[index]\n      merged[index] = { ...item, ...existing }\n      if (Array.isArray(item.items) || Array.isArray(existing?.items)) merged[index].items = mergeList(existing?.items || [], item.items || [])\n    }\n  }\n  return merged\n}\nconst mergeImportedField = (remote, local, field) => {\n  if (Array.isArray(remote) && Array.isArray(local)) return field === 'folders' ? mergeList(remote, local) : mergeList(remote, local)\n  if (remote === undefined || remote === null || remote === '') return local\n  if (remote && local && typeof remote === 'object' && typeof local === 'object' && !Array.isArray(remote) && !Array.isArray(local)) return { ...local, ...remote }\n  return remote\n}
 
 export function SharedDataProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -73,8 +73,14 @@ export function SharedDataProvider({ children }) {
       }
     }
     if (!Object.keys(imported).length) return { imported: false, count: 0 }
-    await setDoc(sharedDocument, imported, { merge: true })
-    return { imported: true, count: Object.keys(imported).length }
+    const merged = Object.fromEntries(Object.entries(imported).map(([field, localValue]) => [
+      field,
+      mergeImportedField(dataRef.current[field], localValue, field),
+    ]))
+    await setDoc(sharedDocument, merged, { merge: true })
+    dataRef.current = { ...dataRef.current, ...merged }
+    setData(current => ({ ...current, ...merged }))
+    return { imported: true, count: Object.keys(merged).length }
   }, [])
 
   const logout = useCallback(() => signOut(auth), [])

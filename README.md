@@ -29,7 +29,7 @@ Os dados do casal são guardados no documento `casais/nosso-lar`. Pastas, contas
 
 ### Importar dados antigos
 
-Após entrar com Google, se o documento compartilhado ainda não tiver dados e o navegador possuir dados locais antigos, Ajustes mostrará **Importar dados deste aparelho**. A ação copia os dados encontrados para o Firestore e não apaga o `localStorage`. Faça a importação do aparelho que contém os dados mais completos primeiro. O segundo aparelho deverá entrar com a outra conta Google do casal e receberá os dados via sincronização.
+Após entrar com Google, Ajustes mostra **Importar dados deste aparelho** sempre que encontrar dados locais antigos no aparelho, mesmo que o documento compartilhado já tenha conteúdo. A importação mescla listas e itens, preserva o que já existe no espaço do casal e evita duplicar registros com o mesmo identificador. Para campos simples, o valor já compartilhado tem prioridade. O `localStorage` não é apagado. Se os dois aparelhos tiverem dados diferentes, importe cada aparelho para reunir os registros.
 
 ### Restringir o Firestore aos dois e-mails do casal depois
 
