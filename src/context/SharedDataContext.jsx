@@ -90,6 +90,7 @@ export function SharedDataProvider({ children }) {
     setUser(nextUser)
     setAuthReady(true)
     setProfile(null)
+    setLegacyAvailable(false)
     setProfileReady(false)
     setHouseId('')
     setHouse(null)
@@ -280,9 +281,11 @@ export function SharedDataProvider({ children }) {
     const snapshot = await getDoc(legacyDocument)
     if (!snapshot.exists()) return { migrated: false }
     const legacy = snapshot.data()
-    const content = Object.fromEntries(dataNames.filter(field => legacy[field] !== undefined).map(field => [field, legacy[field]]))
+    const content = Object.fromEntries(dataNames.filter(field => legacy[field] !== undefined).map(field => [field, mergeField(dataRef.current[field], legacy[field])]))
     if (!Object.keys(content).length) return { migrated: false }
     await setDoc(doc(db, 'casas', houseId), { ...content, dadosAntigosMigradosEm: serverTimestamp() }, { merge: true })
+    dataRef.current = { ...dataRef.current, ...content }
+    setData(current => ({ ...current, ...content }))
     setLegacyAvailable(false)
     return { migrated: true, count: Object.keys(content).length }
   }, [houseId])
