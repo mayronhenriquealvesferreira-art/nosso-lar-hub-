@@ -152,6 +152,8 @@ export function SharedDataProvider({ children }) {
     })
   }, [user, houseId])
 
+  const dismissInvite = useCallback(() => { clearPendingInvite(); setPendingInviteCode('') }, [])
+
   const createHouse = useCallback(async name => {
     if (!auth.currentUser) throw new Error('Entre com o Google antes de criar sua casa.')
     const cleanName = name.trim()
@@ -323,10 +325,10 @@ export function SharedDataProvider({ children }) {
     user, authReady, profileReady, houseReady, dataReady, error, data, house, houseId,
     pendingInviteCode, legacyAvailable, hasLocalData,
     updateField, logout, createHouse, getInviteDetails, acceptInvite, createInvite,
-    cancelInvite, leaveHouse, migrateLegacyData, importLocalData,
+    cancelInvite, leaveHouse, migrateLegacyData, importLocalData, dismissInvite,
   }), [user, authReady, profileReady, houseReady, dataReady, error, data, house, houseId,
     pendingInviteCode, legacyAvailable, hasLocalData, updateField, logout, createHouse,
-    getInviteDetails, acceptInvite, createInvite, cancelInvite, leaveHouse, migrateLegacyData, importLocalData])
+    getInviteDetails, acceptInvite, createInvite, cancelInvite, leaveHouse, migrateLegacyData, importLocalData, dismissInvite])
   return <SharedDataContext.Provider value={value}>{children}</SharedDataContext.Provider>
 }
 
