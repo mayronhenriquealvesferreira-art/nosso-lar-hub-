@@ -2,7 +2,11 @@
 
 Aplicativo responsivo para organizar a rotina, os gastos e os planos do casal.
 
-## Identidade visual\n\nA marca vetorial principal está em `public/logo.svg`. `public/logo.png` é mantido como alternativa legada para navegadores e dispositivos que não renderizem SVG.\n\n## Funcionalidades
+## Identidade visual
+
+A marca vetorial principal está em `public/logo.svg`. `public/logo.png` é mantido como alternativa legada para navegadores e dispositivos que não renderizem SVG.
+
+## Funcionalidades
 
 - Pastas e listas de compras com responsáveis e status.
 - Contas fixas mensais, vencimentos e acompanhamento de pagamentos.
