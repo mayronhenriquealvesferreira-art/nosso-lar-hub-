@@ -43,7 +43,7 @@ Quem abre o link guarda o código temporariamente no `sessionStorage`, faz login
 
 ### Migração dos dados antigos
 
-Se o documento legado `casais/nosso-lar` ainda contiver dados, o criador da primeira casa verá em Ajustes a opção **Trazer os dados da casa antiga**. A migração copia os campos conhecidos para o documento da nova casa e preserva o documento original. A opção **Importar dados deste aparelho** continua disponível quando há dados antigos no `localStorage`; ela mescla listas e itens com os dados da casa atual e não apaga o armazenamento local.
+Se o documento legado `casais/nosso-lar` ainda contiver dados, o criador da primeira casa verá em Ajustes a opção **Trazer os dados da casa antiga**. A migração mescla os campos conhecidos no documento da nova casa e preserva o documento original. Um marcador lido pelo ID exato `convites/_legacy-migration-status` impede que uma segunda casa importe novamente o mesmo legado. A opção **Importar dados deste aparelho** continua disponível quando há dados antigos no `localStorage`; ela mescla listas e itens com os dados da casa atual e não apaga o armazenamento local.
 
 ### Segurança e observação sobre as regras
 

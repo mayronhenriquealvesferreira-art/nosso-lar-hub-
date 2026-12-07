@@ -8,6 +8,7 @@ import { auth, db } from '../firebase'
 
 const SharedDataContext = createContext(null)
 const legacyDocument = doc(db, 'casais', 'nosso-lar')
+const legacyMigrationMarker = doc(db, 'convites', '_legacy-migration-status')
 const dataFields = {
   'nosso-lar-hub:folders:v1': 'folders',
   'nosso-lar-hub:accounts:v1': 'accounts',
@@ -164,7 +165,7 @@ export function SharedDataProvider({ children }) {
     const newHouseId = randomId()
     const houseRef = doc(db, 'casas', newHouseId)
     const profileRef = doc(db, 'usuarios', uid)
-    const legacySnapshot = await getDoc(legacyDocument)
+    const [legacySnapshot, migrationMarker] = await Promise.all([getDoc(legacyDocument), getDoc(legacyMigrationMarker)])
     const batch = writeBatch(db)
     batch.set(houseRef, {
       nome: cleanName,
@@ -175,7 +176,7 @@ export function SharedDataProvider({ children }) {
     })
     batch.set(profileRef, { casaId: newHouseId, atualizadoEm: serverTimestamp() }, { merge: true })
     await batch.commit()
-    setLegacyAvailable(legacySnapshot.exists() && dataNames.some(field => legacySnapshot.data()[field] !== undefined))
+    setLegacyAvailable(!migrationMarker.exists() && legacySnapshot.exists() && dataNames.some(field => legacySnapshot.data()[field] !== undefined))
     return newHouseId
   }, [houseId])
 
@@ -277,18 +278,38 @@ export function SharedDataProvider({ children }) {
   }, [user, houseId])
 
   const migrateLegacyData = useCallback(async () => {
-    if (!houseId) throw new Error('Crie sua casa antes de migrar os dados.')
-    const snapshot = await getDoc(legacyDocument)
-    if (!snapshot.exists()) return { migrated: false }
-    const legacy = snapshot.data()
-    const content = Object.fromEntries(dataNames.filter(field => legacy[field] !== undefined).map(field => [field, mergeField(dataRef.current[field], legacy[field])]))
-    if (!Object.keys(content).length) return { migrated: false }
-    await setDoc(doc(db, 'casas', houseId), { ...content, dadosAntigosMigradosEm: serverTimestamp() }, { merge: true })
-    dataRef.current = { ...dataRef.current, ...content }
-    setData(current => ({ ...current, ...content }))
+    if (!houseId || !user) throw new Error('Crie sua casa antes de migrar os dados.')
+    const houseRef = doc(db, 'casas', houseId)
+    const result = await runTransaction(db, async transaction => {
+      const [markerSnapshot, legacySnapshot, houseSnapshot] = await Promise.all([
+        transaction.get(legacyMigrationMarker),
+        transaction.get(legacyDocument),
+        transaction.get(houseRef),
+      ])
+      if (markerSnapshot.exists()) return { migrated: false, alreadyMigrated: true }
+      if (!legacySnapshot.exists()) return { migrated: false }
+      const legacy = legacySnapshot.data()
+      const current = houseSnapshot.exists() ? houseSnapshot.data() : dataRef.current
+      const content = Object.fromEntries(dataNames.filter(field => legacy[field] !== undefined).map(field => [field, mergeField(current[field], legacy[field])]))
+      if (!Object.keys(content).length) return { migrated: false }
+      transaction.set(houseRef, { ...content, dadosAntigosMigradosEm: serverTimestamp() }, { merge: true })
+      transaction.set(legacyMigrationMarker, {
+        tipo: 'migracao_legado',
+        casaId: houseId,
+        criadoPor: user.uid,
+        criadoEm: serverTimestamp(),
+      })
+      return { migrated: true, count: Object.keys(content).length }
+    })
+    if (result.migrated) {
+      const snapshot = await getDoc(houseRef)
+      const updated = snapshot.exists() ? snapshot.data() : {}
+      dataRef.current = updated
+      setData(updated)
+    }
     setLegacyAvailable(false)
-    return { migrated: true, count: Object.keys(content).length }
-  }, [houseId])
+    return result
+  }, [houseId, user])
 
   const importLocalData = useCallback(async () => {
     if (!houseId) throw new Error('Crie ou entre em uma casa antes de importar.')
