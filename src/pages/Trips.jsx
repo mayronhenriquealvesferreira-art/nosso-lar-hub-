@@ -1,12 +1,12 @@
 import {useState} from 'react'
-import {useLocalStorage} from '../hooks/useLocalStorage'
+import {useSharedData} from '../hooks/useSharedData'
 import {formatCurrency} from '../utils/currency'
 import {Plus,Plane,Trash2,CalendarDays,Wallet} from 'lucide-react'
 const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random())
 const blankTrip={destination:'',startDate:'',endDate:'',reservations:[]}
 const blankReservation={name:'',type:'Passagem',amount:'',payer:'Dividido'}
 export default function Trips(){
- const [trips,setTrips]=useLocalStorage('nosso-lar-hub:trips:v1',[])
+ const [trips,setTrips]=useSharedData('nosso-lar-hub:trips:v1',[])
  const [tripForm,setTripForm]=useState(null),[editing,setEditing]=useState(null),[reservationForms,setReservationForms]=useState({})
  const saveTrip=e=>{e.preventDefault();if(!tripForm.destination.trim()||!tripForm.startDate||!tripForm.endDate)return;setTrips(list=>editing?list.map(t=>t.id===editing?{...tripForm,id:editing}:t):[...list,{...tripForm,id:uid()}]);setTripForm(null)}
  const addReservation=(trip)=>{setReservationForms(v=>({...v,[trip.id]:{...blankReservation}}))}

@@ -12,7 +12,7 @@ import Christmas from './pages/Christmas'
 import History from './pages/History'
 import Settings from './pages/Settings'
 import GoogleLogin from './components/GoogleLogin'
-import { useLocalStorage } from './hooks/useLocalStorage'
+import { useSharedData } from './hooks/useSharedData'
 import { useSharedDataContext } from './context/SharedDataContext'
 
 const createId=()=>globalThis.crypto?.randomUUID?.()||`id-${Date.now()}-${Math.random().toString(16).slice(2)}`
@@ -25,9 +25,9 @@ const initialFolders=[
 ]
 export default function App() {
  const {user,authReady,dataReady,error,logout,importLocalData,hasRemoteData,hasLocalData}=useSharedDataContext()
- const [folders,setFolders]=useLocalStorage('nosso-lar-hub:folders:v1',initialFolders)
- const [accounts,setAccounts]=useLocalStorage('nosso-lar-hub:accounts:v1',[])
- const [city,setCity]=useLocalStorage('nosso-lar-hub:city:v1','')
+ const [folders,setFolders]=useSharedData('nosso-lar-hub:folders:v1',initialFolders)
+ const [accounts,setAccounts]=useSharedData('nosso-lar-hub:accounts:v1',[])
+ const [city,setCity]=useSharedData('nosso-lar-hub:city:v1','')
  const [activeTab,setActiveTab]=useState('dashboard')
  const [showSplash,setShowSplash]=useState(true)
  const [importMessage,setImportMessage]=useState('')

@@ -1,10 +1,10 @@
 import {useState} from 'react'
-import {useLocalStorage} from '../hooks/useLocalStorage'
+import {useSharedData} from '../hooks/useSharedData'
 import {formatCurrency} from '../utils/currency'
 import {Plus,Gift,Trash2,Pencil,UserRound} from 'lucide-react'
 const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random())
 export default function Christmas(){
- const [people,setPeople]=useLocalStorage('nosso-lar-hub:christmas:v1',[])
+ const [people,setPeople]=useSharedData('nosso-lar-hub:christmas:v1',[])
  const [personForm,setPersonForm]=useState(null),[giftForms,setGiftForms]=useState({})
  const totalBudget=people.reduce((s,p)=>s+Number(p.budget||0),0),totalSpent=people.reduce((s,p)=>s+p.gifts.reduce((v,g)=>v+Number(g.amount),0),0)
  const savePerson=e=>{e.preventDefault();if(!personForm.name.trim()||!(Number(personForm.budget)>0))return;setPeople(list=>[...list,{id:uid(),name:personForm.name.trim(),budget:Number(personForm.budget),gifts:[]}]);setPersonForm(null)}

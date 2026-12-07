@@ -1,12 +1,12 @@
 import {useState} from 'react'
-import {useLocalStorage} from '../hooks/useLocalStorage'
+import {useSharedData} from '../hooks/useSharedData'
 import {Plus,CheckCircle2,Circle,Trash2,Pencil,RotateCcw} from 'lucide-react'
 const newId=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random())
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
 const blank={name:'',responsible:'Eu',date:today(),recurrence:'',completed:false}
 const nextDate=(value,repeat)=>{const d=new Date(value+'T12:00:00');if(repeat==='weekly')d.setDate(d.getDate()+7);if(repeat==='monthly')d.setMonth(d.getMonth()+1);if(repeat==='yearly')d.setFullYear(d.getFullYear()+1);return d.toISOString().slice(0,10)}
 export default function CareTasks(){
- const [tasks,setTasks]=useLocalStorage('nosso-lar-hub:care-tasks:v1',[])
+ const [tasks,setTasks]=useSharedData('nosso-lar-hub:care-tasks:v1',[])
  const [form,setForm]=useState(null),[editing,setEditing]=useState(null),[error,setError]=useState('')
  const start=task=>{setEditing(task?.id||null);setForm(task?{...task}:{...blank});setError('')}
  const save=e=>{e.preventDefault();if(!form.name.trim()||!form.date){setError('Informe a tarefa e a data.');return}setTasks(list=>editing?list.map(t=>t.id===editing?{...form,id:editing}:t):[...list,{...form,id:newId()}]);setForm(null)}

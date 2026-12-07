@@ -1,11 +1,11 @@
 import {useState} from 'react'
-import {useLocalStorage} from '../hooks/useLocalStorage'
+import {useSharedData} from '../hooks/useSharedData'
 import {formatCurrency} from '../utils/currency'
 import {Plus,Heart,Trash2,Pencil,Target} from 'lucide-react'
 const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random())
 const blank={name:'',total:'',monthly:'',saved:'0'}
 export default function Wishlist(){
- const [items,setItems]=useLocalStorage('nosso-lar-hub:wishes:v1',[])
+ const [items,setItems]=useSharedData('nosso-lar-hub:wishes:v1',[])
  const [form,setForm]=useState(null),[editing,setEditing]=useState(null)
  const start=item=>{setEditing(item?.id||null);setForm(item?{...item,total:String(item.total),monthly:String(item.monthly),saved:String(item.saved||0)}:{...blank})}
  const save=e=>{e.preventDefault();if(!form.name.trim()||!(Number(form.total)>0)||Number(form.monthly)<0||Number(form.saved)<0)return;const value={...form,name:form.name.trim(),total:Number(form.total),monthly:Number(form.monthly),saved:Number(form.saved)};setItems(list=>editing?list.map(i=>i.id===editing?{...value,id:editing}:i):[...list,{...value,id:uid()}]);setForm(null)}

@@ -1,10 +1,10 @@
 import {useMemo,useState} from 'react'
-import {useLocalStorage} from '../hooks/useLocalStorage'
+import {useSharedData} from '../hooks/useSharedData'
 import {formatCurrency,getItemTotal} from '../utils/currency'
 import {History as HistoryIcon,CheckCircle2,CalendarDays,Filter} from 'lucide-react'
 const monthNow=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,7)}
 export default function History({folders}){
- const [tasks]=useLocalStorage('nosso-lar-hub:care-tasks:v1',[])
+ const [tasks]=useSharedData('nosso-lar-hub:care-tasks:v1',[])
  const [month,setMonth]=useState(monthNow()),[folder,setFolder]=useState('all')
  const records=useMemo(()=>{const bought=folders.flatMap(f=>(f.items||[]).filter(i=>i.status==='bought').map(i=>({id:i.id,title:i.name,kind:'Compra',folder:f.name,folderId:f.id,amount:Number(i.paidAmount??getItemTotal(i)),date:(i.boughtAt||i.updatedAt||i.createdAt||'').slice(0,10),responsible:i.responsible||'—'})));const completed=tasks.filter(t=>t.completed).map(t=>({id:t.id,title:t.name,kind:'Tarefa concluída',folder:'Cuidados do Lar',folderId:'care',amount:0,date:(t.completedAt||'').slice(0,10),responsible:t.responsible||'—'}));return [...bought,...completed].filter(r=>(!month||r.date.startsWith(month))&&(folder==='all'||r.folderId===folder)).sort((a,b)=>b.date.localeCompare(a.date))},[folders,tasks,month,folder])
  const months=[...new Set([...folders.flatMap(f=>(f.items||[]).filter(i=>i.status==='bought').map(i=>(i.boughtAt||i.updatedAt||i.createdAt||'').slice(0,7))),...tasks.filter(t=>t.completed).map(t=>(t.completedAt||'').slice(0,7))].filter(Boolean))].sort().reverse()
