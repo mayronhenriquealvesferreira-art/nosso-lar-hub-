@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+<defs>
+<linearGradient id="roof" x1="92" y1="98" x2="416" y2="382" gradientUnits="userSpaceOnUse"><stop stop-color="#45E5F5"/><stop offset="1" stop-color="#18B9C9"/></linearGradient>
+<linearGradient id="heart" x1="194" y1="218" x2="328" y2="352" gradientUnits="userSpaceOnUse"><stop stop-color="#6AF0E1"/><stop offset="1" stop-color="#24C6C2"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="#07111F"/><circle cx="256" cy="258" r="184" fill="#0B1D30"/>
+<g stroke="url(#roof)" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"><path d="M104 235 256 112l152 123"/><path d="M145 218v174c0 12 10 22 22 22h178c12 0 22-10 22-22V218"/></g>
+<path d="M256 354s-86-51-86-111c0-31 24-54 54-54 14 0 26 6 32 18 7-12 19-18 33-18 30 0 53 23 53 54 0 60-86 111-86 111Z" fill="url(#heart)" stroke="#07111F" stroke-width="10" stroke-linejoin="round"/>
+<path d="M221 276h23l12-25 18 45 13-20h17" stroke="#07111F" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
