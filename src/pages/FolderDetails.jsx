@@ -7,7 +7,7 @@ export default function FolderDetails({folder,city='',onBack,onSaveItem,onToggle
  const [editing,setEditing]=useState(null),[showForm,setShowForm]=useState(false),[selectedIds,setSelectedIds]=useState([]),[showBought,setShowBought]=useState(false)
  const pending=folder.items.filter(item=>item.status!=='bought'),bought=folder.items.filter(item=>item.status==='bought')
  const selected=selectedIds.filter(id=>pending.some(item=>item.id===id))
- const save=item=>{onSaveItem(folder.id,item,editing?.id);setEditing(null);setShowForm(false)}
+ const save=async item=>{await onSaveItem(folder.id,item,editing?.id);setEditing(null);setShowForm(false)}
  const markAll=()=>{if(pending.length&&window.confirm('Confirmar que comprou todos os itens pendentes desta pasta?'))onMarkAllFolderItems(folder.id,true)}
  const markSelected=()=>{if(selected.length){onMarkItemsBought(folder.id,selected);setSelectedIds([])}}
  const toggleSelected=id=>setSelectedIds(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id])
