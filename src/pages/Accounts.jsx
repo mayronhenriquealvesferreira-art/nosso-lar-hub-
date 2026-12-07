@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Wallet, Plus, Pencil, Trash2, CheckCircle2, Circle, CalendarClock } from 'lucide-react'
 import { formatCurrency } from '../utils/currency'
 import BottomSheet from '../components/BottomSheet'
