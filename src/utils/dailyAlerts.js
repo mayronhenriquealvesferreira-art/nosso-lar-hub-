@@ -16,9 +16,10 @@ export function getDailyAlerts(accounts = [], tasks = [], now = new Date()) {
   const seenTaskIds = new Set()
   const dueTasks = tasks.filter(task => {
     if (task.completed || !task.date || task.date > today) return false
-    if (task.id) {
-      if (seenTaskIds.has(task.id)) return false
-      seenTaskIds.add(task.id)
+    const taskKey = task.recurrenceId || task.id
+    if (taskKey) {
+      if (seenTaskIds.has(taskKey)) return false
+      seenTaskIds.add(taskKey)
     }
     return true
   }).sort((a, b) => a.date.localeCompare(b.date))
