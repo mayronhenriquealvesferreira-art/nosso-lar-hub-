@@ -33,11 +33,11 @@ No Firebase Console, confirme:
 
 Cada casa é um documento independente em `casas/{casaId}`. O ID é gerado com `crypto.randomUUID()`. O documento guarda o nome, UID do criador, data de criação, a lista `membros` com UIDs e `membrosInfo` para exibir nome, foto e e-mail dos integrantes. Os dados do aplicativo (pastas e itens, contas, cidade, cuidados, viagens, desejos e Natal) ficam no próprio documento da casa e são sincronizados em tempo real com `onSnapshot`. O Histórico continua sendo calculado a partir das compras e tarefas.
 
-O documento `usuarios/{uid}` associa cada usuário autenticado à sua casa por meio do campo `casaId`. O app lê somente o documento do próprio usuário e o documento da casa indicada nesse perfil; não faz consultas para listar casas ou convites.
+O documento `usuarios/{uid}` associa cada usuário autenticado à sua casa por meio do campo `casaId`. O app lê o documento do próprio usuário, a casa indicada no perfil e, quando aplicável, o convite pelo código recebido. Para a migração, consulta o documento legado e um marcador fixo pelo ID exato. Não faz consultas para listar casas ou convites.
 
 ### Convites
 
-Em Ajustes > Minha casa, um membro pode gerar um link de convite. O código é composto por dois UUIDs aleatórios, expira em sete dias e pode ser utilizado até duas vezes. O link pode ser copiado ou compartilhado pela Web Share API (por exemplo, WhatsApp em celulares). O convite pode ser cancelado pelo criador que o gerou, removendo seu documento em `convites/{codigo}`.
+Em Ajustes > Minha casa, um membro pode gerar um link de convite. O código é composto por dois UUIDs aleatórios, expira em sete dias e pode ser utilizado até duas vezes. O link pode ser copiado ou compartilhado pela Web Share API (por exemplo, WhatsApp em celulares). O convite pode ser cancelado em Ajustes, removendo seu documento em `convites/{codigo}`.
 
 Quem abre o link guarda o código temporariamente no `sessionStorage`, faz login com Google e então confirma a entrada na casa. Se já pertencer a outra casa, o app pede confirmação antes de remover seu UID da casa anterior e adicioná-lo à nova. Convites são lidos somente pelo ID exato; o app não lista a coleção `convites`.
 
