@@ -12,9 +12,9 @@ const fieldByKey = {
 }
 
 export function useSharedData(key, initialValue) {
-  const { data, dataReady, updateField } = useSharedDataContext()
+  const { data, dataReady, updateField, houseId } = useSharedDataContext()
   const field = fieldByKey[key]
   const value = field && data[field] !== undefined ? data[field] : initialValue
   const setter = useCallback(next => updateField(key, next, initialValue), [key, initialValue, updateField])
-  return [dataReady ? value : initialValue, setter]
+  return [dataReady && houseId ? value : initialValue, setter]
 }
