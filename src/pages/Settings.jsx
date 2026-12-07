@@ -1,7 +1,8 @@
-import { RotateCcw, Info, Image, MapPin, LogOut, CloudUpload, Cloud, Home, UserPlus, Copy, Share2, XCircle, Users } from 'lucide-react'
+import { RotateCcw, Info, Image, MapPin, LogOut, CloudUpload, Cloud, Home, UserPlus, Copy, Share2, XCircle, Users, Download, Bell } from 'lucide-react'
 
 export default function Settings({
   onReset, city, onCityChange, user, onLogout, onImport, showImport, importing, importMessage,
+  installPrompt, isIos, onInstall, notificationsEnabled, onNotificationChange, notificationMessage, onNotificationMessage,
   house, onCreateInvite, activeInvite, onCancelInvite, houseActionMessage, onLeaveHouse,
   legacyAvailable, onMigrateLegacy,
 }) {
@@ -37,6 +38,27 @@ export default function Settings({
       <button onClick={onLeaveHouse} className="secondary-button mt-4 border-rose-400/20 text-rose-300 hover:bg-rose-400/10"><LogOut size={15}/> Sair desta casa</button>
     </section>
 
+    {(installPrompt || isIos) && <section className="glass-card p-5">
+      <div className="flex items-center gap-3"><span className="rounded-xl bg-cyan/10 p-2.5 text-cyan"><Download size={19}/></span><div><h3 className="font-semibold text-white">Instalar aplicativo</h3><p className="text-xs text-slate-500">Acesse o Nosso Lar Hub pela tela inicial.</p></div></div>
+      {installPrompt && <button onClick={onInstall} className="primary-button mt-4"><Download size={16}/> Instalar app</button>}
+      {isIos && <p className="mt-3 text-sm leading-6 text-slate-400">No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.</p>}
+    </section>}
+    {typeof window !== 'undefined' && 'Notification' in window && <section className="glass-card p-5">
+      <div className="flex items-center gap-3"><span className="rounded-xl bg-cyan/10 p-2.5 text-cyan"><Bell size={19}/></span><div className="min-w-0 flex-1"><h3 className="font-semibold text-white">Notificações</h3><p className="text-xs text-slate-500">Avisos das contas e tarefas pendentes.</p></div>
+        <button type="button" role="switch" aria-checked={notificationsEnabled} onClick={async () => {
+          if (notificationsEnabled) { onNotificationChange(false); onNotificationMessage(''); return }
+          try {
+            const permission = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission
+            if (permission === 'granted') { onNotificationChange(true); onNotificationMessage('') }
+            else onNotificationMessage('Permissão de notificações não concedida.')
+          } catch { onNotificationMessage('Não foi possível ativar as notificações neste navegador.') }
+        }} className={`relative h-7 w-12 shrink-0 rounded-full transition ${notificationsEnabled ? 'bg-cyan' : 'bg-slate-700'}`}>
+          <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${notificationsEnabled ? 'left-6' : 'left-1'}`}/>
+        </button>
+      </div>
+      <p className="mt-3 text-xs text-slate-500">O aviso aparece quando você abre o aplicativo; não enviamos notificações em segundo plano.</p>
+      {notificationMessage && <p className="mt-2 text-xs text-amber-300">{notificationMessage}</p>}
+    </section>}
     <section className="glass-card p-5">
       <div className="flex items-center gap-3"><span className="rounded-xl bg-cyan/10 p-2.5 text-cyan"><Cloud size={19}/></span><div><h3 className="font-semibold text-white">Conta e sincronização</h3><p className="text-xs text-slate-500">Conta Google conectada</p></div></div>
       <div className="mt-4 flex flex-wrap items-center gap-4"><img src={user?.photoURL||'/logo.svg'} alt="" className="h-14 w-14 rounded-full border border-cyan/20 object-cover" onError={event=>{event.currentTarget.src='/logo.png'}}/><div className="min-w-0 flex-1"><h4 className="font-semibold text-white">{user?.displayName||'Conta Google'}</h4><p className="truncate text-xs text-slate-500">{user?.email}</p></div><button onClick={onLogout} className="secondary-button"><LogOut size={15}/> Sair da conta</button></div>

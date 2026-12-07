@@ -51,6 +51,16 @@ As regras multi-casas devem permitir que o usuário leia apenas seu documento em
 
 **Limitação conhecida das regras fornecidas:** a condição de atualização de `casas/{casaId}` também aceita uma atualização quando o UID autenticado aparece em `request.resource.data.membros`. Assim, alguém autenticado que descubra o ID de uma casa pode tentar adicionar a si mesmo sem consumir um convite. O ID aleatório reduz a exposição, mas não substitui validação de convite no servidor. Para um produto com maior escala, valide a entrada por uma função backend confiável.
 
+## Uso com internet fraca e avisos do dia
+
+O app registra um service worker somente na versão de produção. Ele mantém em cache o HTML de entrada e arquivos estáticos do próprio app (JavaScript, CSS, ícones e logos), usando resposta armazenada enquanto atualiza os arquivos em segundo plano. Rotas `/api`, autenticação e requisições a domínios externos, incluindo Firebase/Firestore e Google, não são armazenadas pelo service worker. Quando há uma versão nova, o app oferece **Nova versão disponível · Atualizar**.
+
+O Firestore usa cache persistente local para permitir a leitura offline dos dados da casa que já foram carregados neste aparelho. Alterações offline podem sincronizar quando a conexão voltar. O cache local é específico do navegador/aparelho e não substitui backup.
+
+Em Ajustes, o navegador pode oferecer **Instalar app**. No iPhone, use **Compartilhar > Adicionar à Tela de Início**. A opção **Notificações** pede permissão do navegador e mostra um resumo no máximo uma vez por dia, quando o app é aberto; esta etapa não implementa notificações push em segundo plano.
+
+O Painel destaca contas atrasadas, contas que vencem hoje ou nos próximos três dias e tarefas de Cuidados do Lar para hoje ou em atraso. As datas seguem o calendário local do aparelho.
+
 ## Estimativa de preços (Vercel)
 
 A estimativa usa a função serverless `api/estimate-price.js`, que chama `gemini-3.5-flash-lite`. Configure `GEMINI_API_KEY` nas variáveis de ambiente do projeto Vercel. A chave permanece no servidor e nunca é enviada ao navegador. A cidade usada para contextualizar as estimativas agora é compartilhada pelo Firestore.

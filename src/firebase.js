@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app'
 import { getAuth, GoogleAuthProvider } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentSingleTabManager } from 'firebase/firestore'
 
 const firebaseConfig = {
   apiKey: 'AIzaSyDdSclpEizbVv5T-LURkkFnb-lRXctBblE',
@@ -13,6 +13,15 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig)
 export const auth = getAuth(app)
-export const db = getFirestore(app)
+let firestore
+try {
+  firestore = initializeFirestore(app, {
+    localCache: persistentLocalCache({ tabManager: persistentSingleTabManager() }),
+  })
+} catch (error) {
+  console.warn('Persistência offline do Firestore indisponível neste navegador:', error)
+  firestore = getFirestore(app)
+}
+export const db = firestore
 export const googleProvider = new GoogleAuthProvider()
 googleProvider.setCustomParameters({ prompt: 'select_account' })
