@@ -14,6 +14,6 @@ export function useLocalStorage(key, initialValue) {
     'nosso-lar-hub:christmas:v1': 'christmas',
   }[key]
   const value = field && data[field] !== undefined ? data[field] : initialValue
-  const setter = useCallback(next => updateField(key, next), [key, updateField])
+  const setter = useCallback(next => updateField(key, next, initialValue), [key, initialValue, updateField])
   return [dataReady ? value : initialValue, setter]
 }

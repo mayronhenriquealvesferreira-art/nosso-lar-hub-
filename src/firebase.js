@@ -3,7 +3,7 @@ import { getAuth, GoogleAuthProvider } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 
 const firebaseConfig = {
-  apiKey: 'AIzaSyDdSclpEizbVv5T-LURkkFnb',
+  apiKey: 'AIzaSyDdSclpEizbVv5T-LURkkFnb-lRXctBblE',
   authDomain: 'nosso-lar-hub.firebaseapp.com',
   projectId: 'nosso-lar-hub',
   storageBucket: 'nosso-lar-hub.firebasestorage.app',

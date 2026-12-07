@@ -49,10 +49,10 @@ export function SharedDataProvider({ children }) {
     })
   }, [user])
 
-  const updateField = useCallback((key, updater) => {
+  const updateField = useCallback((key, updater, fallback) => {
     const field = fields[key]
     if (!field || !auth.currentUser) return
-    const previous = dataRef.current[field]
+    const previous = dataRef.current[field] ?? fallback
     const next = typeof updater === 'function' ? updater(previous) : updater
     dataRef.current = { ...dataRef.current, [field]: next }
     setData(current => ({ ...current, [field]: next }))
