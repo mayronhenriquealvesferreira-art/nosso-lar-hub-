@@ -59,7 +59,7 @@ O Firestore usa cache persistente local para permitir a leitura offline dos dado
 
 Em Ajustes, o navegador pode oferecer **Instalar app**. No iPhone, use **Compartilhar > Adicionar à Tela de Início**. A opção **Notificações** pede permissão do navegador e mostra um resumo no máximo uma vez por dia, quando o app é aberto; esta etapa não implementa notificações push em segundo plano.
 
-O Painel destaca contas atrasadas, contas que vencem hoje ou nos próximos três dias e tarefas de Cuidados do Lar para hoje ou em atraso. As datas seguem o calendário local do aparelho. O contador de pendências aparece no ícone do Painel na navegação.
+No topo do Painel, o cartão **Atenção hoje** separa contas atrasadas, contas que vencem hoje ou nos próximos três dias e tarefas de Cuidados do Lar com data de hoje ou anterior ainda não concluídas. Cada item exibe nome, valor ou data e responsável; contas pagas e tarefas concluídas são ignoradas. Se não houver pendências, o app mostra **Tudo em dia por aqui**. As datas seguem o calendário local do aparelho. O contador reúne essas pendências e aparece no ícone do Painel na navegação inferior do celular e no menu do computador.
 
 ## Estimativa de preços (Vercel)
 
