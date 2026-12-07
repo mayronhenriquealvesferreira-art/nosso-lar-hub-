@@ -1,5 +1,5 @@
-const CACHE_NAME = 'nosso-lar-hub-static-v1'
-const APP_SHELL = ['/', '/index.html', '/logo.svg', '/logo.png']
+const CACHE_NAME = 'nosso-lar-hub-static-v2'
+const APP_SHELL = ['/', '/index.html', '/logo.svg', '/logo.png', '/logo-192.png', '/logo-512.png', '/logo-maskable-512.png', '/apple-touch-icon.png', '/favicon.png']
 const STATIC_FILE = /\.(?:js|css|svg|png|jpe?g|webp|ico|woff2?)$/i
 
 self.addEventListener('install', event => {
@@ -34,9 +34,7 @@ self.addEventListener('fetch', event => {
     const cacheKey = isDocument ? '/' : request
     const cached = await cache.match(cacheKey)
     const network = fetch(request).then(response => {
-      if (response.ok && response.type === 'basic') {
-        cache.put(cacheKey, response.clone()).catch(() => {})
-      }
+      if (response.ok && response.type === 'basic') cache.put(cacheKey, response.clone()).catch(() => {})
       return response
     })
     if (cached) {
