@@ -1,10 +1,11 @@
 import { RotateCcw, Info, Image, MapPin, LogOut, CloudUpload, Cloud, Home, UserPlus, Copy, Share2, XCircle, Users, Download, Bell } from 'lucide-react'
+import HouseBackup from '../components/HouseBackup'
 
 export default function Settings({
   onReset, city, onCityChange, user, onLogout, onImport, showImport, importing, importMessage,
   installPrompt, isIos, onInstall, notificationsEnabled, onNotificationChange, notificationMessage, onNotificationMessage,
   house, onCreateInvite, activeInvite, onCancelInvite, houseActionMessage, onLeaveHouse,
-  legacyAvailable, onMigrateLegacy,
+  legacyAvailable, onMigrateLegacy, houseData, onRestoreBackup,
 }) {
   const members = house?.membrosInfo || []
   const copyInvite = async () => {
@@ -23,6 +24,8 @@ export default function Settings({
   }
   return <div className="max-w-2xl space-y-5">
     <div><p className="section-kicker">Preferências</p><h2 className="section-title">Ajustes</h2><p className="mt-1 text-sm text-slate-500">Conta, casa e informações compartilhadas.</p></div>
+
+    <HouseBackup houseData={houseData} onRestore={onRestoreBackup}/>
 
     <section className="glass-card p-5">
       <div className="flex items-center gap-3"><span className="rounded-xl bg-cyan/10 p-2.5 text-cyan"><Home size={19}/></span><div><h3 className="font-semibold text-white">Minha casa</h3><p className="text-xs text-slate-500">{house?.nome || 'Casa compartilhada'}</p></div></div>

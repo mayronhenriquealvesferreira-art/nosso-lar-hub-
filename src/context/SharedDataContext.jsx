@@ -330,6 +330,49 @@ export function SharedDataProvider({ children }) {
     return { imported: true, count: Object.keys(merged).length }
   }, [houseId])
 
+  const restoreHouseData = useCallback(async (backupData, mode = 'merge') => {
+    if (!houseId || !auth.currentUser) throw new Error('Entre na sua casa para restaurar um backup.')
+    const fields = ['folders', 'accounts', 'city', 'careTasks', 'trips', 'wishes', 'christmas', 'shoppingList', 'budgets']
+    const incoming = Object.fromEntries(fields.filter(field => Object.prototype.hasOwnProperty.call(backupData, field)).map(field => [field, backupData[field]]))
+    const houseRef = doc(db, 'casas', houseId)
+    if (mode === 'replace') {
+      const defaults = { folders: [], accounts: [], city: '', careTasks: [], trips: [], wishes: [], christmas: [], shoppingList: { items: [], history: [] }, budgets: { generalLimit: 0, categoryLimits: {} } }
+      const current = dataRef.current || {}
+      const metadata = Object.fromEntries(Object.entries(current).filter(([field]) => !fields.includes(field)))
+      metadata.nome = metadata.nome || house?.nome || 'Minha casa'
+      metadata.criadoPor = metadata.criadoPor || user.uid
+      metadata.criadoEm = metadata.criadoEm || serverTimestamp()
+      metadata.membros = metadata.membros || [user.uid]
+      metadata.membrosInfo = metadata.membrosInfo || [memberInfo(user)]
+      const restored = { ...metadata, ...defaults, ...incoming }
+      await setDoc(houseRef, restored)
+      dataRef.current = restored
+      setData(restored)
+      setHouse(restored)
+      return { mode, fields: Object.keys(incoming).length }
+    }
+    const merged = Object.fromEntries(Object.entries(incoming).map(([field, value]) => {
+      const existing = dataRef.current[field]
+      if (field === 'shoppingList') return [field, {
+        ...(existing || {}),
+        ...value,
+        items: mergeList(existing?.items || [], value.items || []),
+        history: [...new Set([...(existing?.history || []), ...(value.history || [])])],
+      }]
+      if (field === 'budgets') return [field, {
+        ...(existing || {}),
+        ...value,
+        categoryLimits: { ...(existing?.categoryLimits || {}), ...(value.categoryLimits || {}) },
+      }]
+      return [field, mergeField(existing, value)]
+    }))
+    await setDoc(houseRef, merged, { merge: true })
+    dataRef.current = { ...dataRef.current, ...merged }
+    setData(current => ({ ...current, ...merged }))
+    setHouse(current => ({ ...current, ...merged }))
+    return { mode, fields: Object.keys(merged).length }
+  }, [houseId, house, user])
+
   const updateField = useCallback((key, updater, fallback) => {
     const field = dataFields[key]
     if (!field || !houseId || !auth.currentUser) return
@@ -350,10 +393,10 @@ export function SharedDataProvider({ children }) {
   const value = useMemo(() => ({
     user, authReady, profileReady, houseReady, dataReady, error, data, house, houseId,
     pendingInviteCode, legacyAvailable, hasLocalData,
-    updateField, logout, createHouse, getInviteDetails, acceptInvite, createInvite,
+    updateField, restoreHouseData, logout, createHouse, getInviteDetails, acceptInvite, createInvite,
     cancelInvite, leaveHouse, migrateLegacyData, importLocalData, dismissInvite,
   }), [user, authReady, profileReady, houseReady, dataReady, error, data, house, houseId,
-    pendingInviteCode, legacyAvailable, hasLocalData, updateField, logout, createHouse,
+    pendingInviteCode, legacyAvailable, hasLocalData, updateField, restoreHouseData, logout, createHouse,
     getInviteDetails, acceptInvite, createInvite, cancelInvite, leaveHouse, migrateLegacyData, importLocalData, dismissInvite])
   return <SharedDataContext.Provider value={value}>{children}</SharedDataContext.Provider>
 }

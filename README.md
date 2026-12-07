@@ -33,7 +33,7 @@ No Firebase Console, confirme:
 
 ### Modelo multi-casas
 
-Cada casa é um documento independente em `casas/{casaId}`. O ID é gerado com `crypto.randomUUID()`. O documento guarda o nome, UID do criador, data de criação, a lista `membros` com UIDs e `membrosInfo` para exibir nome, foto e e-mail dos integrantes. Os dados do aplicativo (pastas e itens, contas, cidade, cuidados, viagens, desejos e Natal) ficam no próprio documento da casa e são sincronizados em tempo real com `onSnapshot`. O Histórico continua sendo calculado a partir das compras e tarefas.
+Cada casa é um documento independente em `casas/{casaId}`. O ID é gerado com `crypto.randomUUID()`. O documento guarda o nome, UID do criador, data de criação, a lista `membros` com UIDs e `membrosInfo` para exibir nome, foto e e-mail dos integrantes. Os dados do aplicativo (pastas e itens, contas, cidade, cuidados, viagens, desejos, Natal, lista do mercado e limites de orçamento) ficam no próprio documento da casa e são sincronizados em tempo real com `onSnapshot`. O Histórico continua sendo calculado a partir das compras e tarefas.
 
 O documento `usuarios/{uid}` associa cada usuário autenticado à sua casa por meio do campo `casaId`. O app lê o documento do próprio usuário, a casa indicada no perfil e, quando aplicável, o convite pelo código recebido. Para a migração, consulta o documento legado e um marcador fixo pelo ID exato. Não faz consultas para listar casas ou convites.
 
@@ -62,6 +62,14 @@ O Firestore usa cache persistente local para permitir a leitura offline dos dado
 Em Ajustes, o navegador pode oferecer **Instalar app**. No iPhone, use **Compartilhar > Adicionar à Tela de Início**. A opção **Notificações** pede permissão do navegador e mostra um resumo no máximo uma vez por dia, quando o app é aberto; esta etapa não implementa notificações push em segundo plano.
 
 No topo do Painel, o cartão **Atenção hoje** separa contas atrasadas, contas que vencem hoje ou nos próximos três dias e tarefas de Cuidados do Lar com data de hoje ou anterior ainda não concluídas. Cada item exibe nome, valor ou data e responsável; contas pagas e tarefas concluídas são ignoradas. Se não houver pendências, o app mostra **Tudo em dia por aqui**. As datas seguem o calendário local do aparelho. O contador reúne essas pendências e aparece no ícone do Painel na navegação inferior do celular e no menu do computador.
+
+## Mercado, orçamento e backup
+
+A lista do Mercado e os limites de Orçamento são campos do documento `casas/{casaId}` e usam `useSharedData`, que recebe atualizações em tempo real pelo `onSnapshot`. A lista registra quem adicionou e quem marcou cada produto como pego, mantém sugestões dos nomes usados anteriormente na mesma casa e pode ser compartilhada pelo recurso nativo do navegador.
+
+O Orçamento permite definir limites mensais por pasta, Contas, Viagens, Natal e Desejos, além de um limite geral opcional. Os gastos calculados são os itens comprados (pela data de compra) e as contas pagas (pela data de pagamento), usando o calendário local. Viagens, Natal e Desejos ficam disponíveis para limites, mas só entram no gasto quando houver lançamentos financeiros registrados para eles.
+
+Em Ajustes, **Baixar backup** exporta pastas, itens, contas, cuidados, viagens, desejos, Natal, Mercado, Orçamento e cidade da casa atual para JSON, sem dados de login ou de outros usuários. A restauração valida o formato, mostra um resumo e permite mesclar ou substituir os dados da casa. A data do último download é guardada apenas no aparelho.
 
 ## Estimativa de preços (Vercel)
 
