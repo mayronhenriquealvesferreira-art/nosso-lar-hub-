@@ -12,6 +12,7 @@ export default function ItemForm({ initialItem, onSave, onClose, city = '' }) {
   const [estimate, setEstimate] = useState(null)
   const [estimating, setEstimating] = useState(false)
   const [estimateError, setEstimateError] = useState('')
+  const [saving, setSaving] = useState(false)
   const update = (field, value) => setForm(current => ({ ...current, [field]: value }))
   const runEstimate = async () => {
     setEstimating(true); setEstimate(null); setEstimateError('')
@@ -23,16 +24,22 @@ export default function ItemForm({ initialItem, onSave, onClose, city = '' }) {
       setEstimateError(err.message || 'Não foi possível estimar o preço. Informe o valor manualmente.')
     } finally { setEstimating(false) }
   }
-  const submit = event => {
+  const submit = async event => {
     event.preventDefault()
     if (!form.name.trim()) return setError('Informe o nome do item.')
     if (!(Number(form.quantity) > 0)) return setError('A quantidade deve ser maior que zero.')
     if (form.price === '' || !Number.isFinite(Number(form.price)) || Number(form.price) < 0) return setError('Informe um preço estimado válido.')
     if (form.link && !form.link.startsWith('http://') && !form.link.startsWith('https://')) return setError('O link deve começar com http:// ou https://.')
-    onSave({ ...form, name: form.name.trim(), quantity: Number(form.quantity), price: Number(form.price), paidAmount: form.status === 'bought' ? (form.paidAmount === '' ? Number(form.quantity) * Number(form.price) : Number(form.paidAmount)) : null, boughtAt: form.status === 'bought' ? (form.boughtAt || localDate()) : null })
+    setSaving(true)
+    setError('')
+    try {
+      await onSave({ ...form, name: form.name.trim(), quantity: Number(form.quantity), price: Number(form.price), paidAmount: form.status === 'bought' ? (form.paidAmount === '' ? Number(form.quantity) * Number(form.price) : Number(form.paidAmount)) : null, boughtAt: form.status === 'bought' ? (form.boughtAt || localDate()) : null })
+    } catch (saveError) {
+      setError(saveError.message || 'Não foi possível salvar o item. Verifique sua conexão e tente novamente.')
+    } finally { setSaving(false) }
   }
 
-  return <BottomSheet title={initialItem ? 'Editar item' : 'Adicionar item'} eyebrow={initialItem ? 'Atualizar registro' : 'Novo registro'} onClose={onClose} onSubmit={submit} submitLabel="Salvar item">
+  return <BottomSheet title={initialItem ? 'Editar item' : 'Adicionar item'} eyebrow={initialItem ? 'Atualizar registro' : 'Novo registro'} onClose={onClose} onSubmit={submit} submitLabel={saving ? "Salvando..." : "Salvar item"} submitDisabled={saving}>
     <div className="space-y-4">
       <label className="field-label">Nome do item<input autoFocus value={form.name} onChange={event => update('name', event.target.value)} placeholder="Ex.: Tinta para parede" className="field-input"/></label>
       <div className="grid grid-cols-2 gap-3">
