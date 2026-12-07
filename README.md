@@ -4,7 +4,11 @@ Aplicativo responsivo para organizar a rotina, os gastos e os planos do casal.
 
 ## Identidade visual
 
-A marca vetorial principal está em `public/logo.svg`. `public/logo.png` é mantido como alternativa legada para navegadores e dispositivos que não renderizem SVG.
+A marca vetorial principal está em `public/logo.svg`. Os ícones rasterizados incluem `public/logo-192.png`, `public/logo-512.png`, `public/logo-maskable-512.png`, `public/apple-touch-icon.png` e `public/favicon.png`; `public/logo.png` também mantém a versão atual para compatibilidade.
+
+## Formulários em dispositivos móveis
+
+Os formulários de pastas, contas, cuidados do lar, lista de mercado e itens das pastas usam o componente compartilhado `BottomSheet`. O painel respeita a altura dinâmica do aparelho, mantém o conteúdo rolável e fixa as ações Salvar/Cancelar acima da área segura inferior.
 
 ## Funcionalidades
 
