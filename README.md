@@ -1,4 +1,4 @@
-# Nosso Lar Hub
+# Refúgio Real
 
 Aplicativo responsivo para organizar a rotina, os gastos e os planos do casal.
 
