@@ -13,7 +13,15 @@ export function getDailyAlerts(accounts = [], tasks = [], now = new Date()) {
   const lastDay = localDateKey(limit)
   const overdueAccounts = accounts.filter(account => account.status !== 'paid' && account.dueDate && account.dueDate < today).sort((a, b) => a.dueDate.localeCompare(b.dueDate))
   const upcomingAccounts = accounts.filter(account => account.status !== 'paid' && account.dueDate && account.dueDate >= today && account.dueDate <= lastDay).sort((a, b) => a.dueDate.localeCompare(b.dueDate))
-  const dueTasks = tasks.filter(task => !task.completed && task.date && task.date <= today).sort((a, b) => a.date.localeCompare(b.date))
+  const seenTaskIds = new Set()
+  const dueTasks = tasks.filter(task => {
+    if (task.completed || !task.date || task.date > today) return false
+    if (task.id) {
+      if (seenTaskIds.has(task.id)) return false
+      seenTaskIds.add(task.id)
+    }
+    return true
+  }).sort((a, b) => a.date.localeCompare(b.date))
   return { overdueAccounts, upcomingAccounts, dueTasks, total: overdueAccounts.length + upcomingAccounts.length + dueTasks.length, today }
 }
 
