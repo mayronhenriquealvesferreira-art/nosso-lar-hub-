@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { LayoutDashboard, Folder, Wallet, Settings, ClipboardList, Plane, Heart, Gift, History as HistoryIcon, Menu as MenuIcon, X, LogOut } from 'lucide-react'
+import { LayoutDashboard, Folder, Wallet, Settings, ClipboardList, Plane, Heart, Gift, History as HistoryIcon, ShoppingCart, Menu as MenuIcon, X, LogOut } from 'lucide-react'
 
-const tabs = [{id:'dashboard',label:'Painel',Icon:LayoutDashboard},{id:'folders',label:'Pastas',Icon:Folder},{id:'accounts',label:'Contas',Icon:Wallet},{id:'care',label:'Cuidados',Icon:ClipboardList},{id:'trips',label:'Viagens',Icon:Plane},{id:'wishes',label:'Desejos',Icon:Heart},{id:'christmas',label:'Natal',Icon:Gift},{id:'history',label:'Histórico',Icon:HistoryIcon},{id:'settings',label:'Ajustes',Icon:Settings}]
+const tabs = [{id:'dashboard',label:'Painel',Icon:LayoutDashboard},{id:'folders',label:'Pastas',Icon:Folder},{id:'accounts',label:'Contas',Icon:Wallet},{id:'shopping',label:'Mercado',Icon:ShoppingCart},{id:'care',label:'Cuidados',Icon:ClipboardList},{id:'trips',label:'Viagens',Icon:Plane},{id:'wishes',label:'Desejos',Icon:Heart},{id:'christmas',label:'Natal',Icon:Gift},{id:'history',label:'Histórico',Icon:HistoryIcon},{id:'settings',label:'Ajustes',Icon:Settings}]
 const primaryTabs=tabs.slice(0,4)
 
 export default function BottomNavigation({active,onChange,user,onLogout,pendingCount=0}) {

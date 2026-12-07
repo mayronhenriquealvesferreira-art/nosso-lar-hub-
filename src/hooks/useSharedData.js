@@ -9,6 +9,8 @@ const fieldByKey = {
   'nosso-lar-hub:trips:v1': 'trips',
   'nosso-lar-hub:wishes:v1': 'wishes',
   'nosso-lar-hub:christmas:v1': 'christmas',
+  'nosso-lar-hub:shopping-list:v1': 'shoppingList',
+  'nosso-lar-hub:budgets:v1': 'budgets',
 }
 
 export function useSharedData(key, initialValue) {

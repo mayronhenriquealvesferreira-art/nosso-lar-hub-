@@ -10,6 +10,7 @@ A marca vetorial principal está em `public/logo.svg`. `public/logo.png` é mant
 
 - Pastas e listas de compras com responsáveis e status.
 - Contas fixas mensais, vencimentos e acompanhamento de pagamentos.
+- Lista de mercado compartilhada em tempo real, com seções, sugestões e identificação de quem adicionou ou pegou cada item.
 - Cuidados do lar com tarefas recorrentes.
 - Planejamento de viagens e divisão de reservas.
 - Lista de desejos com metas de economia.
