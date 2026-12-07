@@ -21,40 +21,35 @@ A marca vetorial principal está em `public/logo.svg`. `public/logo.png` é mant
 
 ## Firebase (configuração necessária)
 
-O frontend usa a configuração web do projeto Firebase `nosso-lar-hub` em `src/firebase.js`. A `apiKey` da configuração web identifica o projeto Firebase e não substitui as regras de segurança. Não coloque credenciais de conta de serviço, chaves privadas ou segredos OAuth no código.
+O frontend usa a configuração web do projeto Firebase `nosso-lar-hub` em `src/firebase.js`. A `apiKey` da configuração web identifica o projeto e não substitui as regras de segurança. Não coloque credenciais de conta de serviço, chaves privadas ou segredos OAuth no código.
 
-No console Firebase, confirme:
+No Firebase Console, confirme:
 1. Authentication > Sign-in method: habilite o provedor Google.
 2. Authentication > Settings > Authorized domains: inclua `nosso-lar-hub.vercel.app` e os domínios usados em desenvolvimento/preview.
-3. Firestore Database: mantenha as regras já publicadas. Esta implementação não altera regras do banco.
-4. Publique a aplicação na Vercel com o domínio `nosso-lar-hub.vercel.app`.
+3. Firestore Database: crie o banco, se necessário.
+4. Publique primeiro a versão multi-casas na Vercel. Só depois substitua as regras do Firestore pelas regras multi-casas fornecidas para este projeto, pois a versão anterior usa o documento legado e deixará de funcionar com as regras novas.
 
-Os dados do casal são guardados no documento `casais/nosso-lar`. Pastas, contas, cidade, tarefas de Cuidados do Lar, viagens, desejos e presentes de Natal são campos do mesmo documento e sincronizam com `onSnapshot`. O Histórico é calculado a partir das compras e tarefas, portanto não precisa de uma coleção independente.
+### Modelo multi-casas
 
-### Importar dados antigos
+Cada casa é um documento independente em `casas/{casaId}`. O ID é gerado com `crypto.randomUUID()`. O documento guarda o nome, UID do criador, data de criação, a lista `membros` com UIDs e `membrosInfo` para exibir nome, foto e e-mail dos integrantes. Os dados do aplicativo (pastas e itens, contas, cidade, cuidados, viagens, desejos e Natal) ficam no próprio documento da casa e são sincronizados em tempo real com `onSnapshot`. O Histórico continua sendo calculado a partir das compras e tarefas.
 
-Após entrar com Google, Ajustes mostra **Importar dados deste aparelho** sempre que encontrar dados locais antigos no aparelho, mesmo que o documento compartilhado já tenha conteúdo. A importação mescla listas e itens, preserva o que já existe no espaço do casal e evita duplicar registros com o mesmo identificador. Para campos simples, o valor já compartilhado tem prioridade. O `localStorage` não é apagado. Se os dois aparelhos tiverem dados diferentes, importe cada aparelho para reunir os registros.
+O documento `usuarios/{uid}` associa cada usuário autenticado à sua casa por meio do campo `casaId`. O app lê somente o documento do próprio usuário e o documento da casa indicada nesse perfil; não faz consultas para listar casas ou convites.
 
-### Restringir o Firestore aos dois e-mails do casal depois
+### Convites
 
-As regras atuais, conforme configuração informada, permitem leitura e escrita a qualquer usuário autenticado. Isso é amplo demais para dados pessoais. Quando os dois e-mails definitivos estiverem confirmados, substitua a regra genérica por uma verificação explícita de allowlist, por exemplo:
+Em Ajustes > Minha casa, um membro pode gerar um link de convite. O código é composto por dois UUIDs aleatórios, expira em sete dias e pode ser utilizado até duas vezes. O link pode ser copiado ou compartilhado pela Web Share API (por exemplo, WhatsApp em celulares). O convite pode ser cancelado pelo criador que o gerou, removendo seu documento em `convites/{codigo}`.
 
-```text
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /casais/nosso-lar {
-      allow read, write: if request.auth != null
-        && request.auth.token.email in [
-          "EMAIL_1_DO_CASAL",
-          "EMAIL_2_DO_CASAL"
-        ];
-    }
-  }
-}
-```
+Quem abre o link guarda o código temporariamente no `sessionStorage`, faz login com Google e então confirma a entrada na casa. Se já pertencer a outra casa, o app pede confirmação antes de remover seu UID da casa anterior e adicioná-lo à nova. Convites são lidos somente pelo ID exato; o app não lista a coleção `convites`.
 
-Troque os dois placeholders pelos e-mails reais e publique as regras no Firebase Console. Não use essa regra de exemplo sem preencher os e-mails corretos. Não é necessário criar credenciais privadas no frontend.
+### Migração dos dados antigos
+
+Se o documento legado `casais/nosso-lar` ainda contiver dados, o criador da primeira casa verá em Ajustes a opção **Trazer os dados da casa antiga**. A migração copia os campos conhecidos para o documento da nova casa e preserva o documento original. A opção **Importar dados deste aparelho** continua disponível quando há dados antigos no `localStorage`; ela mescla listas e itens com os dados da casa atual e não apaga o armazenamento local.
+
+### Segurança e observação sobre as regras
+
+As regras multi-casas devem permitir que o usuário leia apenas seu documento em `usuarios/{uid}`, leia a casa pelo ID exato e escreva nos dados da casa somente quando seu UID estiver em `membros`. A coleção `convites` não deve permitir listagem. Não publique regras novas antes de a versão multi-casas estar implantada.
+
+**Limitação conhecida das regras fornecidas:** a condição de atualização de `casas/{casaId}` também aceita uma atualização quando o UID autenticado aparece em `request.resource.data.membros`. Assim, alguém autenticado que descubra o ID de uma casa pode tentar adicionar a si mesmo sem consumir um convite. O ID aleatório reduz a exposição, mas não substitui validação de convite no servidor. Para um produto com maior escala, valide a entrada por uma função backend confiável.
 
 ## Estimativa de preços (Vercel)
 
